@@ -386,6 +386,12 @@ ul{margin:0;padding-left:18px;display:grid;gap:6px}
         </div>
           </div>
           <div class="opts tabp" data-tabp="vis" hidden>
+        <div class="opt" id="fs-opt"><span class="lbl">Full screen</span>
+          <div class="seg" role="group" aria-label="Full screen">
+            <button id="fs-off" data-fs="off" aria-pressed="true">Off</button>
+            <button id="fs-on" data-fs="on" aria-pressed="false">On</button>
+          </div>
+        </div>
         <div class="opt"><span class="lbl">Film look</span>
           <div class="seg" role="group" aria-label="Film grain and vignette">
             <button id="fl-off" data-film="off" aria-pressed="true">Off</button>
@@ -6259,6 +6265,20 @@ c1.addEventListener('input', () => setColor(0, c1.value));
 c2.addEventListener('input', () => setColor(1, c2.value));
 function setFilm(on) { document.getElementById('film').hidden = !on; document.querySelectorAll('[data-film]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.film === 'on') === on))); }
 document.querySelectorAll('[data-film]').forEach(b => b.addEventListener('click', () => setFilm(b.dataset.film === 'on')));
+/* full screen (Settings > Visuals): On/Off follows the real state, so leaving full screen with Esc flips it back to Off */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fsBtns() { const on = !!fsEl(); document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.fs === 'on') === on))); }
+function setFullscreen(on) {
+  try {
+    if (on && !fsEl()) { const el = document.documentElement; const r = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen && el.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => fsBtns()); }
+    else if (!on && fsEl()) { const r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen(); if (r && r.catch) r.catch(() => fsBtns()); }
+  } catch (e) {}
+  setTimeout(fsBtns, 400);
+}
+document.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => setFullscreen(b.dataset.fs === 'on')));
+document.addEventListener('fullscreenchange', fsBtns); document.addEventListener('webkitfullscreenchange', fsBtns);
+{ const d = document.documentElement; if (!(d.requestFullscreen || d.webkitRequestFullscreen) || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { const o = document.getElementById('fs-opt'); if (o) o.style.display = 'none'; } }
+fsBtns();
 function setArena(k) { arenaPick = k; document.querySelectorAll('[data-arena]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.arena === k))); }
 document.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => setArena(b.dataset.arena)));
 let flashLow = false; function setFlash(low) { flashLow = low; document.querySelectorAll('[data-flash]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.flash === 'low') === low))); }
